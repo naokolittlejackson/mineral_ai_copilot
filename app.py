@@ -1,16 +1,8 @@
-from pathlib import Path
 import streamlit as st
-import pandas as pd
-import joblib
 
+from src.model_utils import train_models
 from src.recommend import generate_recommendations
 from src.rag_utils import load_vectorstore
-
-# ---------------------------
-# Paths
-# ---------------------------
-PROJECT_ROOT = Path(__file__).resolve().parent
-MODELS_DIR = PROJECT_ROOT / "models"
 
 # ---------------------------
 # Page setup
@@ -25,10 +17,17 @@ st.write(
 # ---------------------------
 # Load models
 # ---------------------------
-recovery_model = joblib.load(MODELS_DIR / "recovery_model.pkl")
-impurity_model = joblib.load(MODELS_DIR / "impurity_model.pkl")
-energy_model = joblib.load(MODELS_DIR / "energy_model.pkl")
-risk_model = joblib.load(MODELS_DIR / "risk_model.pkl")
+@st.cache_resource(show_spinner="Training models...")
+def get_models():
+    return train_models()
+
+
+@st.cache_resource(show_spinner="Loading engineering docs...")
+def get_vectorstore():
+    return load_vectorstore()
+
+
+recovery_model, impurity_model, energy_model, risk_model = get_models()
 
 # ---------------------------
 # Tabs
@@ -110,13 +109,10 @@ with tab1:
 with tab2:
     st.header("Engineering Assistant")
 
-    if "vectorstore" not in st.session_state:
-        st.session_state.vectorstore = load_vectorstore()
-
     query = st.text_input("Ask about SOPs, incidents, maintenance, or process conditions")
 
     if st.button("Search Engineering Docs") and query.strip():
-        retriever = st.session_state.vectorstore.as_retriever(search_kwargs={"k": 3})
+        retriever = get_vectorstore().as_retriever(search_kwargs={"k": 3})
         docs = retriever.invoke(query)
 
         st.subheader("Retrieved Context")
