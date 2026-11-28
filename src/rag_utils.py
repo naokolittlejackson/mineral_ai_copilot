@@ -1,41 +1,48 @@
 from pathlib import Path
-import os
+import hashlib
 
-from langchain.text_splitter import RecursiveCharacterTextSplitter
+from langchain_chroma import Chroma
 from langchain_community.document_loaders import TextLoader
-from langchain_community.vectorstores import Chroma
 from langchain_huggingface import HuggingFaceEmbeddings
+from langchain_text_splitters import RecursiveCharacterTextSplitter
+
+PROJECT_ROOT = Path(__file__).resolve().parent.parent
+DOCS_PATH = PROJECT_ROOT / "data" / "docs"
+CHROMA_PATH = PROJECT_ROOT / "chroma_db"
+COLLECTION_NAME = "engineering_docs"
+EMBEDDING_MODEL = "sentence-transformers/all-MiniLM-L6-v2"
 
 
-def load_vectorstore():
-    project_root = Path(__file__).resolve().parent.parent
-    docs_path = project_root / "data" / "docs"
-    chroma_path = project_root / "chroma_db"
+def _chunk_id(doc):
+    """Stable ID per chunk, so re-indexing overwrites instead of duplicating."""
+    key = f"{doc.metadata.get('source', '')}::{doc.page_content}"
+    return hashlib.sha256(key.encode("utf-8")).hexdigest()
 
-    if not docs_path.exists():
-        raise FileNotFoundError(f"Docs folder not found at: {docs_path}")
 
-    documents = []
+def load_vectorstore(rebuild=False):
+    """
+    Load the persisted Chroma index, building it from data/docs/*.txt
+    the first time (or when rebuild=True).
+    """
+    embeddings = HuggingFaceEmbeddings(model_name=EMBEDDING_MODEL)
 
-    for filename in os.listdir(docs_path):
-        if filename.endswith(".txt"):
-            loader = TextLoader(str(docs_path / filename), encoding="utf-8")
-            documents.extend(loader.load())
-
-    splitter = RecursiveCharacterTextSplitter(
-        chunk_size=500,
-        chunk_overlap=50
+    vectorstore = Chroma(
+        collection_name=COLLECTION_NAME,
+        embedding_function=embeddings,
+        persist_directory=str(CHROMA_PATH),
     )
-    split_docs = splitter.split_documents(documents)
 
-    embeddings = HuggingFaceEmbeddings(
-        model_name="sentence-transformers/all-MiniLM-L6-v2"
-    )
+    if rebuild or vectorstore._collection.count() == 0:
+        if not DOCS_PATH.exists():
+            raise FileNotFoundError(f"Docs folder not found at: {DOCS_PATH}")
 
-    vectorstore = Chroma.from_documents(
-        documents=split_docs,
-        embedding=embeddings,
-        persist_directory=str(chroma_path)
-    )
+        documents = []
+        for path in sorted(DOCS_PATH.glob("*.txt")):
+            documents.extend(TextLoader(str(path), encoding="utf-8").load())
+
+        splitter = RecursiveCharacterTextSplitter(chunk_size=500, chunk_overlap=50)
+        split_docs = splitter.split_documents(documents)
+
+        vectorstore.add_documents(split_docs, ids=[_chunk_id(d) for d in split_docs])
 
     return vectorstore

@@ -5,3 +5,4 @@ __pycache__/
 .streamlit/secrets.toml
 .idea/
 .DS_Storechroma_db/
+chroma_db/
