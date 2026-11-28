@@ -4,4 +4,4 @@ __pycache__/
 .env
 .streamlit/secrets.toml
 .idea/
-.DS_Store
+.DS_Storechroma_db/
