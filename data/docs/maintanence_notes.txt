@@ -1,0 +1,9 @@
+Maintenance Notes
+
+Weekly calibration drift has been observed in the primary pH sensor. Calibration should be verified at the start of each week and after any abnormal reading.
+
+Reagent pump B has shown inconsistent dosing under high-load conditions. If pH becomes unstable during elevated flow runs, inspect pump B before adjusting other process variables.
+
+Pressure spikes above 7.3 bar should trigger inspection of the pressure control valve and review of upstream flow conditions.
+
+Particle size variation has been linked to unstable impurity readings. Feed screening equipment should be checked when repeated impurity excursions occur.

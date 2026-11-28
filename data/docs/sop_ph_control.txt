@@ -1,0 +1,7 @@
+Standard Operating Procedure: pH Control
+
+The preferred pH range for stable recovery is 6.8 to 7.3. Recovery efficiency tends to decline when pH drifts outside this window.
+
+If pH falls below 6.6, operators should inspect reagent pump performance, dosing consistency, and probe calibration. If pH rises above 7.5, operators should verify alkaline reagent input and recheck sensor readings.
+
+Persistent pH drift is associated with lower recovery and increased impurity in downstream output. Operators should document all corrective adjustments in the shift log.

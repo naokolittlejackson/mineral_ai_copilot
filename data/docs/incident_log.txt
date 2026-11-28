@@ -1,0 +1,13 @@
+Incident Log
+
+March 3:
+Recovery dropped below target during second shift. Operators observed pH drift to 6.5 and elevated flow rate. Reagent dosing was increased and pH stabilized within 20 minutes.
+
+March 7:
+Energy usage increased during a high-temperature run. Temperature exceeded 97C for 12 minutes. Operators reduced thermal input and noted improved stability afterward.
+
+March 10:
+Pressure rose above 7.4 bar during startup checks. The run was delayed while the pressure control valve was inspected and reset.
+
+March 14:
+Impurity increased during a batch with larger particle size than normal. Operators recommended tighter feed screening before the next run.

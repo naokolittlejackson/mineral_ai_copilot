@@ -1,0 +1,9 @@
+Standard Operating Procedure: Startup and Pre-Run Checks
+
+Before beginning a new processing run, operators must verify that inline sensors are calibrated and reporting within expected ranges. Special attention should be given to pH probes, pressure gauges, and flow meters.
+
+Target startup temperature range is 80C to 90C. Operators should avoid rapid heating above 95C during startup because sharp thermal increases may reduce process stability and increase energy consumption.
+
+Before opening the feed line, confirm that reagent tanks are filled and dosing pumps are functioning properly. Review the prior shift incident log before beginning operations.
+
+If pressure exceeds 7.0 bar during startup, operators should pause the run and inspect the pressure control valve and upstream line conditions.
